@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MapPin, Search } from 'lucide-react';
 import { FEATURED_TOWN_IDS, TOWNS, getTown } from '../data/towns';
+import { ClimateRecord } from '../components/common/ClimateRecord';
 import { BeforeAfterSlider } from '../components/common/BeforeAfterSlider';
 import { getObservation, saveObservation } from '../lib/observations';
 import { NotFoundPage } from './NotFoundPage';
@@ -119,6 +120,8 @@ export const FindYourTownPage: React.FC = () => {
               </div>
             </form>
           </div>
+
+          <ClimateRecord townId={town.id} townName={town.name} />
 
           <div className="bg-surface shadow-sm border-l-4 border-amber rounded-r-xl p-5 space-y-2">
             <h3 className="text-sm font-bold text-amber-ink">How can a satellite see this?</h3>
