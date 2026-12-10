@@ -3,12 +3,12 @@ import climate from '../../data/climate.json';
 
 // Data comes from EarthScope (scripts/export_lumosx.py). Do not edit climate.json by hand.
 const SHOWN = [
-  { key: 'T2M', title: 'Average air temperature', unit: '°C' },
-  { key: 'PRECTOTCORR', title: 'Average daily rainfall', unit: 'mm per day' },
-  { key: 'ALLSKY_SFC_SW_DWN', title: 'Sunlight energy reaching the ground', unit: 'kWh per m² per day' },
+  { key: 'T2M', title: 'Temperature', subject: 'Temperature', unit: '°C' },
+  { key: 'PRECTOTCORR', title: 'Rainfall', subject: 'Average daily rainfall', unit: 'mm per day' },
+  { key: 'ALLSKY_SFC_SW_DWN', title: 'Sunlight', subject: 'Sunlight energy reaching the ground', unit: 'kWh per m² per day' },
 ] as const;
 
-type Result = { first_year: number; last_year: number; sen_per_decade: number; sen_ci_low_per_decade: number; sen_ci_high_per_decade: number; evidence_class: string };
+type Result = { first_year: number; last_year: number; sen_per_decade: number; evidence_class: string };
 const TOWN_DATA: Record<string, { variables: Record<string, Result> }> = climate.towns;
 
 export const ClimateRecord: React.FC<{ townId: string; townName: string }> = ({ townId, townName }) => {
@@ -18,7 +18,7 @@ export const ClimateRecord: React.FC<{ townId: string; townName: string }> = ({ 
     <div className="bg-surface shadow-sm border border-line rounded-2xl p-5 space-y-4">
       <h3 className="text-base font-bold text-ink">Long-term climate record near {townName}</h3>
       <dl className="space-y-3">
-        {SHOWN.map(({ key, title, unit }) => {
+        {SHOWN.map(({ key, title, subject, unit }) => {
           const r = data.variables[key];
           if (!r) return null;
           const clear = r.evidence_class === 'significant_after_fdr';
@@ -27,8 +27,8 @@ export const ClimateRecord: React.FC<{ townId: string; townName: string }> = ({ 
               <dt className="text-sm font-semibold text-ink">{title}, {r.first_year} to {r.last_year}</dt>
               <dd className="text-sm text-ink-2">
                 {clear
-                  ? `${r.sen_per_decade > 0 ? 'Rising' : 'Falling'} by about ${Math.abs(r.sen_per_decade).toFixed(2)} ${unit} every 10 years (95% range of change: ${r.sen_ci_low_per_decade.toFixed(2)} to ${r.sen_ci_high_per_decade.toFixed(2)}).`
-                  : 'No clear long-term trend detected. This does not prove that nothing changed.'}
+                  ? `${subject} has been ${r.sen_per_decade > 0 ? 'rising' : 'falling'}, by about ${Math.abs(r.sen_per_decade).toFixed(2)} ${unit} every 10 years.`
+                  : 'No clear rise or fall over these years. This does not prove that nothing changed.'}
               </dd>
             </div>
           );
